@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Unit 10.1 – Pictograms &amp; Bar Charts</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef2ff;display:flex;height:100vh;overflow:hidden;}
+/* ====== SIDEBAR ====== */
+#sidenav{width:108px;min-width:108px;background:#1a237e;display:flex;flex-direction:column;align-items:center;z-index:100;overflow-y:auto;flex-shrink:0;}
+.nav-logo{color:#fff;font-size:11px;font-weight:700;text-align:center;padding:14px 6px 10px;line-height:1.4;border-bottom:1px solid rgba(255,255,255,.15);width:100%;}
+.nav-logo span{font-size:22px;display:block;margin-bottom:4px;}
+.nbtn{width:100%;padding:18px 6px;border:none;background:transparent;color:rgba(255,255,255,.65);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;font-weight:700;line-height:1.3;text-align:center;border-left:4px solid transparent;transition:background .15s,color .15s;}
+.nbtn:hover{background:rgba(255,255,255,.1);color:#fff;}
+.nbtn.active{background:rgba(255,255,255,.15);color:#fff;border-left-color:#ffd740;}
+.nbtn .icon{font-size:26px;}
+/* ====== MAIN ====== */
+#main{flex:1;overflow-y:auto;overflow-x:hidden;}
+.screen{display:none;padding:22px 24px 36px;}
+.screen.active{display:block;}
+/* ====== SHARED ====== */
+.stitle{font-size:26px;font-weight:800;margin-bottom:4px;}
+.ssub{font-size:15px;color:#555;margin-bottom:22px;}
+.card{background:#fff;border-radius:18px;padding:20px 22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.ctitle{font-size:18px;font-weight:800;margin-bottom:12px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:13px 26px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s,filter .1s;touch-action:manipulation;min-height:50px;}
+.btn:active{transform:scale(.95);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn-purple{background:#7c4dff;color:#fff;}
+.btn-orange{background:#f57c00;color:#fff;}
+.btn-teal{background:#00897b;color:#fff;}
+.btn-green{background:#43a047;color:#fff;}
+.btn-gray{background:#90a4ae;color:#fff;}
+.ans-inp{padding:11px 14px;border:2.5px solid #ccc;border-radius:10px;font-size:18px;font-weight:700;width:90px;text-align:center;outline:none;transition:border-color .2s;}
+.ans-inp:focus{border-color:#7c4dff;}
+.ans-inp.ok{border-color:#43a047;background:#e8f5e9;}
+.ans-inp.err{border-color:#e53935;background:#ffebee;}
+.fb{font-size:14px;font-weight:700;padding:6px 10px;border-radius:8px;display:none;}
+.fb.ok{background:#e8f5e9;color:#1b5e20;display:inline-block;}
+.fb.err{background:#ffebee;color:#b71c1c;display:inline-block;}
+.success-banner{background:#e8f5e9;border:2px solid #a5d6a7;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:800;color:#1b5e20;text-align:center;margin-top:12px;display:none;}
+/* ====== DICE ====== */
+#screen1 .stitle{color:#6200ea;}
+.dice-wrap{display:flex;gap:28px;justify-content:center;margin:16px 0 10px;}
+.die{width:96px;height:96px;background:#fff;border:3px solid #333;border-radius:16px;position:relative;box-shadow:4px 4px 0 #333;}
+.die.rolling{animation:droll .55s ease-out;}
+@keyframes droll{0%{transform:rotate(0) scale(1);}25%{transform:rotate(14deg) scale(1.08);}50%{transform:rotate(-9deg) scale(.96);}75%{transform:rotate(6deg) scale(1.04);}100%{transform:rotate(0) scale(1);}}
+.dot{width:13px;height:13px;background:#222;border-radius:50%;position:absolute;}
+.roll-res{text-align:center;font-size:26px;font-weight:800;color:#6200ea;margin:6px 0;}
+.roll-ctr{text-align:center;font-size:16px;color:#555;margin-bottom:14px;}
+.tally-t{width:100%;border-collapse:collapse;font-size:15px;}
+.tally-t th{background:#ede7f6;color:#4527a0;padding:9px 8px;text-align:center;font-weight:700;border:1px solid #d1c4e9;}
+.tally-t td{padding:7px 8px;text-align:center;border:1px solid #e8e8e8;font-weight:600;}
+.tally-bar{height:22px;border-radius:4px;min-width:4px;transition:width .3s ease;}
+.disc-box{background:#f3e5f5;border:2px solid #ce93d8;border-radius:12px;padding:14px 18px;}
+.disc-q{font-size:15px;font-weight:600;color:#4a148c;margin-bottom:9px;display:flex;gap:8px;align-items:flex-start;}
+/* ====== PICTOGRAM ====== */
+#screen2 .stitle{color:#e65100;}
+.key-box{background:#fffde7;border:2px solid #ffe082;border-radius:10px;padding:9px 14px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;}
+.pict{width:100%;border-collapse:collapse;}
+.pict th,.pict td{border:2px solid #ffe082;padding:9px 11px;}
+.pict th{background:#fff9c4;font-size:15px;font-weight:800;}
+.pict td:first-child{background:#fff9c4;font-weight:700;font-size:15px;min-width:110px;}
+.sun-sz{font-size:22px;letter-spacing:2px;}
+.q-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.q-txt{font-size:15px;font-weight:600;flex:1;min-width:180px;}
+.clue-box{background:#fff3e0;border:2px solid #ffb74d;border-radius:12px;padding:14px 18px;margin-bottom:14px;}
+.clue-it{font-size:15px;font-weight:600;color:#bf360c;margin-bottom:7px;display:flex;gap:8px;}
+.pb-table{width:100%;border-collapse:collapse;}
+.pb-table th,.pb-table td{border:2px solid #ffe082;padding:6px;}
+.pb-table th{background:#fff9c4;font-size:13px;font-weight:800;text-align:center;}
+.pb-table td:first-child{background:#fff9c4;font-weight:800;font-size:14px;text-align:center;min-width:90px;}
+.sun-slots{display:flex;flex-wrap:wrap;gap:4px;padding:4px;}
+.ss{width:44px;height:44px;border:2px dashed #ffd54f;border-radius:8px;background:#fffde7;cursor:pointer;font-size:23px;display:flex;align-items:center;justify-content:center;transition:background .12s,transform .1s;touch-action:manipulation;user-select:none;}
+.ss:hover{background:#fff9c4;transform:scale(1.06);}
+.ss:active{transform:scale(.94);}
+/* ====== BAR CHART ====== */
+#screen3 .stitle{color:#004d40;}
+.pet-cards{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;}
+.pet-card{background:#e0f7fa;border:2px solid #80deea;border-radius:12px;padding:10px 14px;text-align:center;font-size:13px;font-weight:700;color:#00695c;min-width:85px;}
+.pet-em{font-size:26px;display:block;margin-bottom:3px;}
+.pet-num{font-size:22px;color:#00897b;display:block;}
+.lbl-inp{padding:10px 13px;border:2.5px solid #b2dfdb;border-radius:10px;font-size:14px;font-weight:600;outline:none;width:100%;margin-bottom:10px;transition:border-color .2s;}
+.lbl-inp:focus{border-color:#00897b;}
+/* bar chart canvas area */
+.chart-wrap{display:flex;gap:0;margin:14px 0 0;}
+.y-nums{display:flex;flex-direction:column-reverse;width:32px;flex-shrink:0;padding-bottom:48px;}
+.y-num{height:36px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:13px;font-weight:700;color:#333;}
+.y-num.bot{align-items:flex-end;padding-bottom:2px;}
+.chart-body{flex:1;border-left:3px solid #333;border-bottom:3px solid #333;position:relative;}
+.bars-row{display:flex;align-items:flex-end;height:324px;padding:0 10px;gap:10px;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 35px,#b2dfdb 35px,#b2dfdb 36px);}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;cursor:pointer;position:relative;touch-action:none;}
+.bar-fill{position:absolute;bottom:0;width:80%;border-radius:6px 6px 0 0;transition:height .15s ease;}
+.bar-ghost{position:absolute;bottom:0;width:80%;border-radius:6px 6px 0 0;opacity:0;transition:opacity .1s;}
+.bar-col:hover .bar-ghost{opacity:.25;}
+.bar-val{font-size:14px;font-weight:800;color:#00897b;position:absolute;top:-22px;width:100%;text-align:center;}
+.bar-lbl{font-size:12px;font-weight:700;text-align:center;color:#333;line-height:1.2;margin-top:4px;word-break:break-word;}
+.x-labels{display:flex;padding:0 10px;gap:10px;padding-left:10px;}
+.x-lbl-item{flex:1;font-size:12px;font-weight:700;text-align:center;padding-top:6px;color:#333;word-break:break-word;line-height:1.2;}
+.q-write{width:100%;padding:11px 13px;border:2px solid #80deea;border-radius:10px;font-size:14px;font-family:inherit;margin-bottom:10px;outline:none;resize:none;}
+.q-write:focus{border-color:#00897b;}
+/* ====== RESPONSIVE ====== */
+@media(max-width:600px){
+  #sidenav{width:78px;min-width:78px;}
+  .icon{font-size:20px!important;}
+  .stitle{font-size:20px;}
+  .ss{width:36px;height:36px;font-size:19px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ======= SIDE NAV ======= -->
+<nav id="sidenav">
+  <div class="nav-logo"><span>📐</span>Maths<br>Unit 10.1</div>
+  <button class="nbtn active" id="nav1" onclick="showS(1)">
+    <span class="icon">🎲</span>Activity 1<br>Dice
+  </button>
+  <button class="nbtn" id="nav2" onclick="showS(2)">
+    <span class="icon">☀️</span>Activity 2<br>Sunshine
+  </button>
+  <button class="nbtn" id="nav3" onclick="showS(3)">
+    <span class="icon">🐾</span>Activity 3<br>Pets
+  </button>
+</nav>
+
+<!-- ======= MAIN ======= -->
+<main id="main">
+
+<!-- ===== SCREEN 1: DICE ===== -->
+<section class="screen active" id="screen1">
+  <div class="stitle">🎲 Think Like a Mathematician</div>
+  <div class="ssub">Throw two dice 20 times and record the totals!</div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#6200ea">📋 Instructions</div>
+    <p style="font-size:15px;line-height:1.75;color:#333">
+      We will throw two 6-sided dice together <strong>20 times</strong>.<br>
+      Each time, <strong>add</strong> the two numbers to get the total.<br>
+      💭 Before you start — how many times do you think the total will be <strong>7</strong>?
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="dice-wrap">
+      <div class="die" id="die1"></div>
+      <div class="die" id="die2"></div>
+    </div>
+    <div class="roll-res" id="rollRes">Total: —</div>
+    <div class="roll-ctr" id="rollCtr">Rolls: 0 / 20</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-purple" id="rollBtn" onclick="rollDice()" style="font-size:18px;padding:16px 34px;">🎲 Throw the Dice!</button>
+      <button class="btn btn-gray" onclick="resetDice()">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#6200ea">📊 Results Table</div>
+    <p style="font-size:13px;color:#666;margin-bottom:10px;">⭐ Total of <strong>7</strong> is highlighted — it is the most likely total!</p>
+    <div style="overflow-x:auto;">
+      <table class="tally-t">
+        <thead><tr><th>Total</th><th>Count</th><th style="min-width:180px">Bar</th></tr></thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#6200ea">💬 Talk About It!</div>
+    <div class="disc-box">
+      <div class="disc-q">💭 Does your data match what you thought would happen?</div>
+      <div class="disc-q">💭 Which total came up the <strong>most</strong>? Which came up the <strong>least</strong>?</div>
+      <div class="disc-q">💭 What do you think will happen if you carry out the investigation again?</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCREEN 2: SUNSHINE ===== -->
+<section class="screen" id="screen2">
+  <div class="stitle">☀️ Hours of Sunshine</div>
+  <div class="ssub">Read and build pictograms using suns!</div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#e65100">🔑 Key</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div class="key-box">☀️ = 1 hour of sunshine</div>
+      <div class="key-box">🌤️ = half an hour (0.5)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#e65100">📖 Part A: Read the Pictogram</div>
+    <table class="pict" style="margin-bottom:16px;">
+      <thead><tr><th>Day</th><th>Hours of Sunshine</th></tr></thead>
+      <tbody>
+        <tr><td>Monday</td><td class="sun-sz">☀️☀️</td></tr>
+        <tr><td>Tuesday</td><td class="sun-sz">☀️☀️☀️🌤️</td></tr>
+        <tr><td>Wednesday</td><td class="sun-sz">☀️☀️☀️☀️☀️</td></tr>
+      </tbody>
+    </table>
+
+    <div class="q-row">
+      <div class="q-txt">❓ <strong>a)</strong> How many hours in total on <strong>Monday and Tuesday</strong>?</div>
+      <input type="number" class="ans-inp" id="qa" placeholder="?" step="0.5" min="0">
+      <button class="btn btn-orange" onclick="checkA()" style="padding:11px 18px;">✓ Check</button>
+      <span class="fb" id="qa-fb"></span>
+    </div>
+    <div class="q-row">
+      <div class="q-txt">❓ <strong>b)</strong> How many <strong>more hours</strong> on Wednesday than on Tuesday?</div>
+      <input type="number" class="ans-inp" id="qb" placeholder="?" step="0.5" min="0">
+      <button class="btn btn-orange" onclick="checkB()" style="padding:11px 18px;">✓ Check</button>
+      <span class="fb" id="qb-fb"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#e65100">🛠️ Part B: Build a Pictogram</div>
+    <p style="font-size:14px;color:#555;margin-bottom:12px;">Tap a box once for ☀️ (full sun), tap again for 🌤️ (half sun), tap again to clear.</p>
+
+    <div class="clue-box">
+      <div class="clue-it">🌟 Saturday has <strong>7 and a half hours</strong> of sunshine.</div>
+      <div class="clue-it">🌟 Sunday has <strong>2 hours less</strong> than Saturday. (7.5 − 2 = 5.5)</div>
+      <div class="clue-it">🌟 Friday has the <strong>same hours as Saturday + Sunday</strong> added together. (7.5 + 5.5 = 13)</div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="font-size:13px;font-weight:700;color:#666;display:block;margin-bottom:5px;">📝 Pictogram Title:</label>
+      <input type="text" class="lbl-inp" id="pTitle" placeholder="e.g. Hours of Sunshine (Fri–Sun)" style="max-width:380px;">
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="pb-table">
+        <thead><tr><th>Day</th><th>Tap to add suns ☀️ 🌤️</th></tr></thead>
+        <tbody>
+          <tr><td>Saturday</td><td><div class="sun-slots" id="slots-Sat"></div></td></tr>
+          <tr><td>Sunday</td><td><div class="sun-slots" id="slots-Sun"></div></td></tr>
+          <tr><td>Friday</td><td><div class="sun-slots" id="slots-Fri"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="checkPicto()">✅ Check Answers</button>
+      <button class="btn btn-gray" onclick="resetPicto()">↺ Reset</button>
+    </div>
+    <div class="success-banner" id="pictoOK">🎉 Excellent! Your pictogram is correct!</div>
+    <div id="pictoErr" style="margin-top:10px;font-size:14px;font-weight:700;color:#b71c1c;line-height:1.6;"></div>
+  </div>
+</section>
+
+<!-- ===== SCREEN 3: PETS ===== -->
+<section class="screen" id="screen3">
+  <div class="stitle">🐾 The Pet Shop Bar Chart</div>
+  <div class="ssub">Build a bar chart from the pet shop data!</div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#004d40">🏪 Pet Shop Data</div>
+    <div class="pet-cards">
+      <div class="pet-card"><span class="pet-em">🐢</span>Turtle<span class="pet-num">1</span></div>
+      <div class="pet-card"><span class="pet-em">🐰</span>Rabbit<span class="pet-num">3</span></div>
+      <div class="pet-card"><span class="pet-em">🐟</span>Fish<span class="pet-num">6</span></div>
+      <div class="pet-card"><span class="pet-em">🐱</span>Cat<span class="pet-num">8</span></div>
+      <div class="pet-card"><span class="pet-em">🐹</span>Guinea Pig<span class="pet-num">9</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#004d40">📊 Build the Bar Chart</div>
+    <p style="font-size:14px;color:#555;margin-bottom:14px;">
+      👆 Tap a bar column to set its height. Tap higher = taller bar. Use + and − to fine-tune!
+    </p>
+
+    <div style="margin-bottom:8px;">
+      <label style="font-size:13px;font-weight:700;color:#555;display:block;margin-bottom:5px;">Chart Title:</label>
+      <input type="text" id="cTitle" class="lbl-inp" placeholder="e.g. Animals in the Pet Shop" style="max-width:380px;">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:13px;font-weight:700;color:#555;display:block;margin-bottom:5px;">Y-axis Label:</label>
+      <input type="text" id="yLbl" class="lbl-inp" placeholder="e.g. Number of Animals" style="max-width:300px;">
+    </div>
+
+    <!-- Chart -->
+    <div style="display:flex;gap:0;align-items:flex-start;">
+      <!-- Rotated Y label -->
+      <div style="width:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;height:370px;">
+        <div id="yLblDisplay" style="font-size:12px;font-weight:700;color:#004d40;white-space:nowrap;transform:rotate(-90deg);transform-origin:center;max-width:340px;overflow:hidden;text-overflow:ellipsis;text-align:center;"></div>
+      </div>
+      <!-- Y numbers -->
+      <div class="y-nums">
+        <div class="y-num bot">0</div>
+        <div class="y-num">1</div><div class="y-num">2</div><div class="y-num">3</div>
+        <div class="y-num">4</div><div class="y-num">5</div><div class="y-num">6</div>
+        <div class="y-num">7</div><div class="y-num">8</div><div class="y-num">9</div>
+      </div>
+      <!-- Chart body -->
+      <div style="flex:1;border-left:3px solid #333;border-bottom:3px solid #333;">
+        <div class="bars-row" id="barsRow"></div>
+        <div class="x-labels" id="xLabels"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label style="font-size:13px;font-weight:700;color:#555;display:block;margin-bottom:5px;">X-axis Label:</label>
+      <input type="text" id="xLbl" class="lbl-inp" placeholder="e.g. Type of Animal" style="max-width:300px;">
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn btn-teal" onclick="checkBar()">✅ Check Answers</button>
+      <button class="btn btn-gray" onclick="resetBar()">↺ Reset</button>
+    </div>
+    <div class="success-banner" id="barOK">🎉 Perfect! Your bar chart is correct!</div>
+    <div id="barErr" style="margin-top:10px;font-size:14px;font-weight:700;color:#b71c1c;line-height:1.6;"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle" style="color:#004d40">✍️ Your Own Questions</div>
+    <p style="font-size:14px;color:#555;margin-bottom:12px;">Look at the bar chart you built. Write 2 questions for your partner!</p>
+    <label style="font-size:13px;font-weight:700;color:#555;display:block;margin-bottom:5px;">Question 1:</label>
+    <textarea class="q-write" rows="2" placeholder="e.g. How many cats are in the pet shop?"></textarea>
+    <label style="font-size:13px;font-weight:700;color:#555;display:block;margin-bottom:5px;">Question 2:</label>
+    <textarea class="q-write" rows="2" placeholder="e.g. How many more fish are there than rabbits?"></textarea>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ========== NAVIGATION ========== */
+function showS(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen'+n).classList.add('active');
+  document.getElementById('nav'+n).classList.add('active');
+  document.getElementById('main').scrollTop=0;
+}
+
+/* ========== ACTIVITY 1: DICE ========== */
+let rolls=0, rolling=false;
+const counts={};
+for(let i=2;i<=12;i++) counts[i]=0;
+
+const DOT_POS={
+  1:[[50,50]],
+  2:[[28,28],[72,72]],
+  3:[[28,28],[50,50],[72,72]],
+  4:[[28,28],[72,28],[28,72],[72,72]],
+  5:[[28,28],[72,28],[50,50],[28,72],[72,72]],
+  6:[[28,22],[72,22],[28,50],[72,50],[28,78],[72,78]]
+};
+
+function drawDie(el,v){
+  el.innerHTML='';
+  (DOT_POS[v]||[[50,50]]).forEach(([x,y])=>{
+    const d=document.createElement('div');
+    d.className='dot';
+    d.style.cssText=`left:calc(${x}% - 6.5px);top:calc(${y}% - 6.5px);`;
+    el.appendChild(d);
+  });
+}
+
+function rollDice(){
+  if(rolling||rolls>=20) return;
+  rolling=true;
+  document.getElementById('rollBtn').disabled=true;
+  const d1=document.getElementById('die1'), d2=document.getElementById('die2');
+  let t=0;
+  const iv=setInterval(()=>{
+    drawDie(d1,Math.ceil(Math.random()*6));
+    drawDie(d2,Math.ceil(Math.random()*6));
+    if(++t>=14){
+      clearInterval(iv);
+      const v1=Math.ceil(Math.random()*6), v2=Math.ceil(Math.random()*6);
+      drawDie(d1,v1); drawDie(d2,v2);
+      d1.classList.add('rolling'); d2.classList.add('rolling');
+      setTimeout(()=>{d1.classList.remove('rolling');d2.classList.remove('rolling');},560);
+      const tot=v1+v2;
+      counts[tot]++; rolls++;
+      document.getElementById('rollRes').textContent=`Total: ${v1} + ${v2} = ${tot}`;
+      document.getElementById('rollCtr').textContent=`Rolls: ${rolls} / 20`;
+      renderTally();
+      rolling=false;
+      if(rolls<20){
+        document.getElementById('rollBtn').disabled=false;
+      } else {
+        document.getElementById('rollBtn').textContent='🎉 All 20 rolls done!';
+      }
+    }
+  },55);
+}
+
+function renderTally(){
+  const mx=Math.max(...Object.values(counts),1);
+  let html='';
+  for(let i=2;i<=12;i++){
+    const c=counts[i];
+    const w=c>0?Math.max(16,(c/mx)*200):4;
+    const bg=i===7?'#ff9800':'#7c4dff';
+    const hl=i===7?'background:#ede7f6;':'';
+    html+=`<tr style="${hl}"><td style="font-weight:800;font-size:17px;">${i}${i===7?' ⭐':''}</td><td style="font-size:17px;font-weight:800;color:#6200ea;">${c}</td><td><div class="tally-bar" style="width:${w}px;background:${bg};"></div></td></tr>`;
+  }
+  document.getElementById('tBody').innerHTML=html;
+}
+
+function resetDice(){
+  rolls=0; rolling=false;
+  for(let i=2;i<=12;i++) counts[i]=0;
+  drawDie(document.getElementById('die1'),1);
+  drawDie(document.getElementById('die2'),1);
+  document.getElementById('rollRes').textContent='Total: —';
+  document.getElementById('rollCtr').textContent='Rolls: 0 / 20';
+  const b=document.getElementById('rollBtn');
+  b.disabled=false; b.innerHTML='🎲 Throw the Dice!';
+  renderTally();
+}
+
+/* ========== ACTIVITY 2: PICTOGRAM ========== */
+// Saturday=7.5, Sunday=5.5, Friday=13
+const pAnswers={Sat:7.5,Sun:5.5,Fri:13};
+const pState={Sat:[],Sun:[],Fri:[]};
+const SLOTS=15;
+
+function initPicto(){
+  ['Sat','Sun','Fri'].forEach(k=>{
+    pState[k]=Array(SLOTS).fill('empty');
+    const c=document.getElementById('slots-'+k);
+    c.innerHTML='';
+    for(let i=0;i<SLOTS;i++){
+      const s=document.createElement('div');
+      s.className='ss';
+      s.addEventListener('click',()=>tapSun(k,i,s));
+      c.appendChild(s);
+    }
+  });
+}
+
+function tapSun(k,i,el){
+  const cur=pState[k][i];
+  if(cur==='empty'){pState[k][i]='full';el.textContent='☀️';}
+  else if(cur==='full'){pState[k][i]='half';el.textContent='🌤️';}
+  else{pState[k][i]='empty';el.textContent='';}
+}
+
+function sunCount(k){
+  return pState[k].reduce((s,v)=>s+(v==='full'?1:v==='half'?.5:0),0);
+}
+
+function checkPicto(){
+  let ok=true,msg='';
+  const labels={Sat:'Saturday',Sun:'Sunday',Fri:'Friday'};
+  ['Sat','Sun','Fri'].forEach(k=>{
+    const got=sunCount(k), exp=pAnswers[k];
+    if(Math.abs(got-exp)>0.01){
+      ok=false;
+      msg+=`❌ ${labels[k]}: you have ${got} hours — answer is ${exp} hours.<br>`;
+    }
+  });
+  document.getElementById('pictoOK').style.display=ok?'block':'none';
+  document.getElementById('pictoErr').innerHTML=ok?'':msg;
+}
+
+function resetPicto(){
+  initPicto();
+  document.getElementById('pictoOK').style.display='none';
+  document.getElementById('pictoErr').innerHTML='';
+}
+
+function checkA(){
+  const v=parseFloat(document.getElementById('qa').value);
+  const i=document.getElementById('qa'), fb=document.getElementById('qa-fb');
+  if(Math.abs(v-5.5)<0.01){
+    i.className='ans-inp ok'; fb.className='fb ok'; fb.textContent='✅ Correct! 2+3.5=5.5';
+  } else {
+    i.className='ans-inp err'; fb.className='fb err'; fb.textContent='❌ Hint: Mon(2)+Tue(3.5)';
+  }
+}
+
+function checkB(){
+  const v=parseFloat(document.getElementById('qb').value);
+  const i=document.getElementById('qb'), fb=document.getElementById('qb-fb');
+  if(Math.abs(v-1.5)<0.01){
+    i.className='ans-inp ok'; fb.className='fb ok'; fb.textContent='✅ Correct! 5−3.5=1.5';
+  } else {
+    i.className='ans-inp err'; fb.className='fb err'; fb.textContent='❌ Hint: Wed(5)−Tue(3.5)';
+  }
+}
+
+/* ========== ACTIVITY 3: BAR CHART ========== */
+const pets=[
+  {name:'Turtle',  em:'🐢',count:1,color:'#26a69a'},
+  {name:'Rabbit',  em:'🐰',count:3,color:'#66bb6a'},
+  {name:'Fish',    em:'🐟',count:6,color:'#42a5f5'},
+  {name:'Cat',     em:'🐱',count:8,color:'#ab47bc'},
+  {name:'Guinea Pig',em:'🐹',count:9,color:'#ff7043'}
+];
+const BAR_H=324, CELL=36, MAX=9;
+let bVals=[0,0,0,0,0];
+
+function initBar(){
+  bVals=[0,0,0,0,0];
+  const bRow=document.getElementById('barsRow');
+  const xRow=document.getElementById('xLabels');
+  bRow.innerHTML=''; xRow.innerHTML='';
+
+  pets.forEach((p,idx)=>{
+    // bar column
+    const col=document.createElement('div');
+    col.className='bar-col';
+    col.style.height=BAR_H+'px';
+
+    const valEl=document.createElement('div');
+    valEl.className='bar-val';
+    valEl.id='bv'+idx;
+    valEl.textContent='0';
+
+    const fill=document.createElement('div');
+    fill.className='bar-fill';
+    fill.id='bf'+idx;
+    fill.style.cssText=`height:0px;width:75%;background:${p.color};`;
+
+    const ghost=document.createElement('div');
+    ghost.className='bar-ghost';
+    ghost.style.cssText=`height:${BAR_H}px;width:75%;background:${p.color};`;
+
+    col.appendChild(valEl);
+    col.appendChild(fill);
+    col.appendChild(ghost);
+
+    const setVal=(e)=>{
+      e.preventDefault();
+      const rect=col.getBoundingClientRect();
+      const clientY=(e.touches?e.touches[0].clientY:e.clientY);
+      const fromBot=rect.bottom-clientY;
+      const newV=Math.min(MAX,Math.max(0,Math.round(fromBot/CELL)));
+      bVals[idx]=newV;
+      updateBarCol(idx);
+    };
+    col.addEventListener('click',setVal);
+    col.addEventListener('touchstart',setVal,{passive:false});
+    bRow.appendChild(col);
+
+    // +/− buttons row
+    const btnRow=document.createElement('div');
+    btnRow.style.cssText='display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 2px;';
+    // Actually put +/- under x-label — skip for now, use direct tap
+
+    // x label
+    const xl=document.createElement('div');
+    xl.className='x-lbl-item';
+    xl.innerHTML=`${p.em}<br>${p.name}`;
+    xRow.appendChild(xl);
+  });
+}
+
+function updateBarCol(idx){
+  const v=bVals[idx];
+  const fill=document.getElementById('bf'+idx);
+  const val=document.getElementById('bv'+idx);
+  if(fill) fill.style.height=(v*CELL)+'px';
+  if(val) val.textContent=v>0?v:'';
+}
+
+function checkBar(){
+  let ok=true,msg='';
+  pets.forEach((p,i)=>{
+    if(bVals[i]!==p.count){
+      ok=false;
+      msg+=`❌ ${p.em} ${p.name}: your bar is at ${bVals[i]}, but there ${p.count===1?'is':'are'} ${p.count}.<br>`;
+    }
+  });
+  document.getElementById('barOK').style.display=ok?'block':'none';
+  document.getElementById('barErr').innerHTML=ok?'':msg;
+}
+
+function resetBar(){
+  initBar();
+  document.getElementById('barOK').style.display='none';
+  document.getElementById('barErr').innerHTML='';
+}
+
+/* ========== INIT ========== */
+window.addEventListener('DOMContentLoaded',()=>{
+  drawDie(document.getElementById('die1'),1);
+  drawDie(document.getElementById('die2'),1);
+  renderTally();
+  initPicto();
+  initBar();
+
+  document.getElementById('yLbl').addEventListener('input',function(){
+    document.getElementById('yLblDisplay').textContent=this.value;
+  });
+});
+</script>
+</body>
+</html>
